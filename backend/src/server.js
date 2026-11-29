@@ -11,7 +11,25 @@ app.use(express.json());
 
 // Проверочный маршрут
 app.get('/api/health', async (req, res) => {
-    app.get('/api/notes', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT NOW()');
+
+        res.json({
+            status: 'OK',
+            database: 'Connected',
+            time: result.rows[0].now,
+        });
+    } catch (error) {
+        console.error('Ошибка подключения к БД:', error.message);
+
+        res.status(500).json({
+            status: 'Error',
+            database: 'Disconnected',
+        });
+    }
+});
+
+app.get('/api/notes', async (req, res) => {
     try {
         const result = await pool.query(`
             SELECT
@@ -40,7 +58,6 @@ app.get('/api/health', async (req, res) => {
             error: 'Ошибка сервера при получении заметок'
         });
     }
-});
 });
 
 // Запускаем сервер
