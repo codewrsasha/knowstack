@@ -18,3 +18,5 @@ CREATE TABLE IF NOT EXISTS note_tags (
 );
 CREATE INDEX IF NOT EXISTS note_tags_tag_id_idx ON note_tags(tag_id);
 CREATE INDEX IF NOT EXISTS notes_answer_type_idx ON notes(answer_type);
+CREATE UNIQUE INDEX IF NOT EXISTS tags_name_normalized_idx
+ON tags (LOWER(TRIM(name)));
