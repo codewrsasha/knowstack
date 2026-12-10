@@ -1,4 +1,3 @@
-
 const notesContainer = document.querySelector(".navbar__scroll-questions");
 
 const addNoteButton = document.querySelector(".settings-icon");
@@ -15,11 +14,10 @@ let notes = [];
 
 let activeNoteId = null;
 
-// Загружаем заметки из JSON-файла
+// Загружаем заметки с сервера
 async function loadNotes() {
     try {
-        const response = await fetch("./assets/notes.json");
-        notes = await response.json();
+        notes = await getNotes();
         renderNotes();
     } catch (error) {
         console.log("Ошибка загрузки заметок");
@@ -178,16 +176,17 @@ addNoteButton.addEventListener("click", () => {
     renderNotes();
 });
 
-saveButton.addEventListener("click", () => {
+saveButton.addEventListener("click", async () => {
     const question = questionInput.value.trim();
     const answer = answerInput.value.trim();
+
     // Разделяем теги
     const tags = tagsInput.value
         .split(",")
         .map((tag) => tag.trim())
         .filter((tag) => tag !== "");
 
-    // Записываем выбранный тип ответа
+    // Получаем выбранный тип ответа
     let answerType = "";
 
     answerTypeInputs.forEach((input) => {
@@ -202,52 +201,41 @@ saveButton.addEventListener("click", () => {
         return;
     }
 
-    // Если заметка выбрана — редактируем её
-    if (activeNoteId !== null) {
-        const note = notes.find((item) => item.id === activeNoteId);
+    // Подготавливаем данные для отправки на сервер
+    const noteData = {
+        question,
+        answer,
+        answer_type: answerType,
+        tags
+    };
 
-        if (!note) {
-            alert("Не удалось найти выбранную заметку.");
-            clearEditor();
-            renderNotes();
-            return;
+    try {
+        // Если заметка выбрана — редактируем её
+        if (activeNoteId !== null) {
+            const updatedNote = await updateNote(activeNoteId, noteData);
+
+            notes = notes.map((note) =>
+                note.id === updatedNote.id ? updatedNote : note
+            );
+
+            fillEditor(updatedNote);
+
+        } else {
+            // Если заметка не выбрана — создаём новую
+            const newNote = await createNote(noteData);
+
+            notes.push(newNote);
+            fillEditor(newNote);
         }
 
-        note.question = question;
-        note.answer = answer;
-        note.tags = tags;
-        note.answer_type = answerType;
-    } else {
-        // Если заметка не выбрана — создаём новую
-        const newId = notes.length > 0
-            ? Math.max(...notes.map((note) => note.id)) + 1 : 1;
-
-        const newNote = {
-            id: newId,
-            question: question,
-            answer: answer,
-            answer_type: answerType,
-            tags: tags,
-            created_at: new Date().toISOString()
-        };
-
-        notes.push(newNote);
-        activeNoteId = newId;
-    }
-
-    // Обновляем список заметок
-    renderNotes();
-
-    // Оставляем сохранённую заметку открытой
-    const savedNote = notes.find((note) => note.id === activeNoteId);
-
-    if (savedNote) {
-        fillEditor(savedNote);
         renderNotes();
+
+    } catch (error) {
+        console.log("Ошибка сохранения заметки");
     }
 });
 
-deleteButton.addEventListener("click", () => {
+deleteButton.addEventListener("click", async () => {
     if (activeNoteId === null) {
         return;
     }
@@ -256,11 +244,17 @@ deleteButton.addEventListener("click", () => {
         return;
     }
 
-    // Удаляем заметку из массива
-    notes = notes.filter((note) => note.id !== activeNoteId);
+    try {
+        await deleteNote(activeNoteId);
 
-    clearEditor();
-    renderNotes();
+        notes = notes.filter((note) => note.id !== activeNoteId);
+
+        clearEditor();
+        renderNotes();
+
+    } catch (error) {
+        console.log("Ошибка удаления заметки");
+    }
 });    
 
 clearEditor();

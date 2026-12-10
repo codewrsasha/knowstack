@@ -8,14 +8,13 @@ let solvedCount = 0;
 let correctCount = 0;
 let answered = false;
 
-// Загружаем заметки из JSON-файла
+// Загружаем заметки с сервера
 async function loadNotes() {
     try {
-        const response = await fetch("./assets/notes.json");
-        notes = await response.json(); 
+        notes = await getNotes();
         renderTests();
     } catch (error) {
-        console.error("Ошибка загрузки заметок:", error);
+        console.log("Ошибка загрузки заметок");
     }
 }
 

@@ -1,8 +1,12 @@
 import express from 'express';
 import 'dotenv/config';
 import pool from './config/db.js';
+import cors from 'cors';
 
 const app = express();
+app.use(cors({
+    origin: 'http://127.0.0.1:5500'
+}));
 const PORT = process.env.PORT || 3000;
 
 // Позволяет серверу принимать JSON в теле запросов
