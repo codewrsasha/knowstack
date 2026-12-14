@@ -1,6 +1,6 @@
 import express from 'express';
 import 'dotenv/config';
-import pool from './config/db.js';
+import pool from './db.js';
 import cors from 'cors';
 
 const app = express();
@@ -13,22 +13,39 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 // Проверочный маршрут
-app.get('/api/health', async (req, res) => {
+app.get('/api/notes', async (req, res) => {
     try {
-        const result = await pool.query('SELECT NOW()');
+        // Получаем поисковый запрос из адресной строки
+        const search = req.query.search || '';
 
-        res.json({
-            status: 'OK',
-            database: 'Connected',
-            time: result.rows[0].now,
-        });
+        const result = await pool.query(`
+            SELECT
+                notes.id,
+                notes.question,
+                notes.answer,
+                notes.answer_type,
+                notes.created_at,
+                notes.updated_at,
+                COALESCE(
+                    ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL),
+                    ARRAY[]::VARCHAR[]
+                ) AS tags
+            FROM notes
+            LEFT JOIN note_tags ON notes.id = note_tags.note_id
+            LEFT JOIN tags ON note_tags.tag_id = tags.id
+
+            WHERE
+                notes.question ILIKE $1
+                OR notes.answer ILIKE $1
+
+            GROUP BY notes.id
+            ORDER BY notes.id;
+        `, [`%${search}%`]);
+
+        res.json(result.rows);
+
     } catch (error) {
-        console.error('Ошибка подключения к БД:', error.message);
-
-        res.status(500).json({
-            status: 'Error',
-            database: 'Disconnected',
-        });
+        console.log("Ошибка получения заметок.");
     }
 });
 
@@ -55,11 +72,7 @@ app.get('/api/notes', async (req, res) => {
 
         res.json(result.rows);
     } catch (error) {
-        console.error('Ошибка получения заметок:', error.message);
-
-        res.status(500).json({
-            error: 'Ошибка сервера при получении заметок'
-        });
+        console.log("Ошибка получения заметок.");
     }
 });
 
@@ -129,13 +142,7 @@ app.post('/api/notes', async (req, res) => {
 
     } catch (error) {
         await client.query('ROLLBACK');
-
-        console.error('Ошибка создания заметки:', error.message);
-
-        res.status(500).json({
-            error: 'Ошибка сервера при создании заметки'
-        });
-
+        console.log("Ошибка создания заметки")
     } finally {
         // Освобождаем соединение
         client.release();
@@ -182,10 +189,6 @@ app.put('/api/notes/:id', async (req, res) => {
 
         if (noteResult.rows.length === 0) {
             await client.query('ROLLBACK');
-
-            return res.status(404).json({
-                error: 'Заметка не найдена'
-            });
         }
         const note = noteResult.rows[0];
 
@@ -224,11 +227,7 @@ app.put('/api/notes/:id', async (req, res) => {
     } catch (error) {
         await client.query('ROLLBACK');
 
-        console.error('Ошибка редактирования заметки:', error.message);
-
-        res.status(500).json({
-            error: 'Ошибка сервера при редактировании заметки'
-        });
+        console.log("Ошибка редактирования заметки");
 
     } finally {
         // Освобождаем соединение
@@ -259,15 +258,11 @@ app.delete('/api/notes/:id', async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Ошибка удаления заметки:', error.message);
-
-        res.status(500).json({
-            error: 'Ошибка сервера при удалении заметки'
-        });
+        console.log("Ошибка удаления заметки");
     }
 });
 
 // Запускаем сервер
 app.listen(PORT, () => {
-    console.log(`Knowstack server is running on port ${PORT}`);
+    console.log(`Knowstack server is running 127.0.0.1:${PORT}`);
 });

@@ -1,6 +1,9 @@
 const testsContainer = document.querySelector(".navbar__scroll-tests");
 const testSection = document.querySelector(".test");
 
+const searchInput = document.querySelector(".nav_bar_input");
+// const searchButton = document.querySelector(".nav_bar_search-icon");
+
 let notes = [];
 let selectedTag = null;
 let currentQuestion = null;
@@ -49,7 +52,8 @@ function createTestElement(tag, tagNotes) {
     return testElement;
 }
 
-function renderTests() {
+
+function renderTests(search = '') {
     testsContainer.replaceChildren();
 
     // Получаем массив ключ(тег) значение(тест)
@@ -60,6 +64,7 @@ function renderTests() {
             if (!testsByTag.has(tag)) {
                 testsByTag.set(tag, []);
             }
+
             testsByTag.get(tag).push(note);
         });
     });
@@ -68,20 +73,27 @@ function renderTests() {
     const recentTests = document.createElement("div");
     recentTests.className = "navbar__tags";
 
-    // Отбираем теги по которым более 3х записей, иначе тест не формируется
+    // Отбираем теги, по которым более 3 заметок
+    // и название которых соответствует поиску
     const availableTests = [];
 
     testsByTag.forEach((tagNotes, tag) => {
-        if (tagNotes.length > 3) {
+        if (
+            tagNotes.length > 3 &&
+            tag.toLowerCase().includes(search.toLowerCase())
+        ) {
             availableTests.push({ tag, tagNotes });
         }
     });
 
-    // Если условия формирования тестов не выполняются, даём знать об этом пользователю
+    // Если подходящих тестов нет
     if (availableTests.length === 0) {
         const emptyMessage = document.createElement("div");
         emptyMessage.className = "navbar__tags-date";
-        emptyMessage.textContent = "Тестов пока нет, ваша база знаний мала(";
+
+        emptyMessage.textContent = search
+            ? "Тесты по этому тегу не найдены."
+            : "Тестов пока нет, ваша база знаний мала(";
 
         recentTests.append(emptyMessage);
     } else {
@@ -100,6 +112,20 @@ function renderTests() {
 
     testsContainer.append(recentTests);
 }
+
+// searchButton.addEventListener("click", () => {
+//     const search = searchInput.value.trim();
+//     renderTests(search);
+// });
+
+let searchTimeout;
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        renderTests(searchInput.value.trim());
+    }, 300);
+});
 
 function getRandomQuestion() {
     // Получаем все заметки по выбранному тегу

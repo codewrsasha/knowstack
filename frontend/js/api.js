@@ -1,13 +1,11 @@
 const API_URL = "http://localhost:3000/api";
 
-// Получение всех заметок
-async function getNotes() {
-    const response = await fetch(`${API_URL}/notes`);
-
-    if (!response.ok) {
-        throw new Error("Ошибка получения заметок");
-    }
-
+// Получение всех заметок или по поиску
+async function getNotes(search = '') {
+    const params = new URLSearchParams({
+        search: search
+    });
+    const response = await fetch(`${API_URL}/notes?${params}`);
     return await response.json();
 }
 
@@ -20,11 +18,6 @@ async function createNote(note) {
         },
         body: JSON.stringify(note)
     });
-
-    if (!response.ok) {
-        throw new Error("Ошибка создания заметки");
-    }
-
     return await response.json();
 }
 
@@ -37,11 +30,6 @@ async function updateNote(id, note) {
         },
         body: JSON.stringify(note)
     });
-
-    if (!response.ok) {
-        throw new Error("Ошибка редактирования заметки");
-    }
-
     return await response.json();
 }
 
@@ -50,10 +38,5 @@ async function deleteNote(id) {
     const response = await fetch(`${API_URL}/notes/${id}`, {
         method: "DELETE"
     });
-
-    if (!response.ok) {
-        throw new Error("Ошибка удаления заметки");
-    }
-
     return await response.json();
 }

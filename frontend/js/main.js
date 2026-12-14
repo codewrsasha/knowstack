@@ -10,19 +10,36 @@ const answerTypeInputs = document.querySelectorAll(".editor__tags-type_answer-in
 const saveButton = document.querySelector(".editor__save-button");
 const deleteButton = document.querySelector(".editor__delete-button");
 
+const searchInput = document.querySelector(".nav_bar_input");
+// const searchButton = document.querySelector(".nav_bar_search-icon");
+
 let notes = [];
 
 let activeNoteId = null;
 
 // Загружаем заметки с сервера
-async function loadNotes() {
+async function loadNotes(search = '') {
     try {
-        notes = await getNotes();
+        notes = await getNotes(search);
         renderNotes();
     } catch (error) {
         console.log("Ошибка загрузки заметок");
     }
 }
+
+// searchButton.addEventListener("click", () => {
+//     const search = searchInput.value.trim();
+//     loadNotes(search);
+// });
+
+let searchTimeout;
+
+searchInput.addEventListener("input", () => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        loadNotes(searchInput.value.trim());
+    }, 300);
+});
 
 // Разница между датой заметки и сегодняшним днём
 function getDaysAgo(dateString) {
