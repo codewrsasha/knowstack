@@ -10,4 +10,26 @@ Knowstack is a personal knowledge base for saving questions and answers, organiz
 
 ## Run
 
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/codewrsasha/knowstack.git
+   cd knowstack
+   ```
 
+2. Start PostgreSQL:
+   ```bash
+   docker compose up -d
+   ```
+
+3. Install backend dependencies:
+   ```bash
+   cd backend
+   npm install
+   ```
+
+4. Start the server:
+   ```bash
+   npm run dev
+   ```
+
+5. Open `frontend/index.html` using VS Code Live Server.

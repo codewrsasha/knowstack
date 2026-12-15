@@ -7,12 +7,11 @@ const app = express();
 app.use(cors({
     origin: 'http://127.0.0.1:5500'
 }));
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
 
 // Позволяет серверу принимать JSON в теле запросов
 app.use(express.json());
 
-// Проверочный маршрут
 app.get('/api/notes', async (req, res) => {
     try {
         // Получаем поисковый запрос из адресной строки
@@ -86,7 +85,6 @@ app.post('/api/notes', async (req, res) => {
             await client.query(
                 `INSERT INTO tags (name)
                  VALUES ($1)
-                // если тег уже существует, то не создаем новый
                  ON CONFLICT (name) DO NOTHING`,
                 [tagName]
             );
@@ -215,12 +213,6 @@ app.delete('/api/notes/:id', async (req, res) => {
             'DELETE FROM notes WHERE id = $1 RETURNING id',
             [id]
         );
-
-        if (result.rows.length === 0) {
-            return res.status(404).json({
-                error: 'Заметка не найдена'
-            });
-        }
 
         // Возвращаем сообщение об успешном удалении
         res.json({

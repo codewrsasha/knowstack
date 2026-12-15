@@ -241,7 +241,7 @@ saveButton.addEventListener("click", async () => {
             // Если заметка не выбрана — создаём новую
             const newNote = await createNote(noteData);
 
-            notes.push(newNote);
+            notes.unshift(newNote);
             fillEditor(newNote);
         }
 
@@ -254,10 +254,6 @@ saveButton.addEventListener("click", async () => {
 
 deleteButton.addEventListener("click", async () => {
     if (activeNoteId === null) {
-        return;
-    }
-
-    if (!confirm("Ты действительно хочешь удалить эту заметку?")) {
         return;
     }
 
