@@ -36,35 +36,11 @@ app.get('/api/notes', async (req, res) => {
                 OR notes.answer ILIKE $1
 
             GROUP BY notes.id
-            ORDER BY notes.id;
+            ORDER BY notes.created_at DESC;
         `, [`%${search}%`]);
 
         res.json(result.rows);
 
-    } catch (error) {
-        console.log("Ошибка получения заметок.");
-    }
-});
-
-app.get('/api/notes', async (req, res) => {
-    try {
-        const result = await pool.query(`
-            SELECT
-                notes.id,
-                notes.question,
-                notes.answer,
-                notes.answer_type,
-                notes.created_at,
-                notes.updated_at,
-                ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL) AS tags
-            FROM notes
-            LEFT JOIN note_tags ON notes.id = note_tags.note_id
-            LEFT JOIN tags ON note_tags.tag_id = tags.id
-            GROUP BY notes.id
-            ORDER BY notes.id;
-        `);
-
-        res.json(result.rows);
     } catch (error) {
         console.log("Ошибка получения заметок.");
     }
@@ -110,6 +86,7 @@ app.post('/api/notes', async (req, res) => {
             await client.query(
                 `INSERT INTO tags (name)
                  VALUES ($1)
+                // если тег уже существует, то не создаем новый
                  ON CONFLICT (name) DO NOTHING`,
                 [tagName]
             );
