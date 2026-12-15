@@ -26,10 +26,7 @@ app.get('/api/notes', async (req, res) => {
                 notes.answer_type,
                 notes.created_at,
                 notes.updated_at,
-                COALESCE(
-                    ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL),
-                    ARRAY[]::VARCHAR[]
-                ) AS tags
+                ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL) AS tags
             FROM notes
             LEFT JOIN note_tags ON notes.id = note_tags.note_id
             LEFT JOIN tags ON note_tags.tag_id = tags.id
@@ -59,10 +56,7 @@ app.get('/api/notes', async (req, res) => {
                 notes.answer_type,
                 notes.created_at,
                 notes.updated_at,
-                COALESCE(
-                    ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL),
-                    ARRAY[]::VARCHAR[]
-                ) AS tags
+                ARRAY_AGG(tags.name) FILTER (WHERE tags.id IS NOT NULL) AS tags
             FROM notes
             LEFT JOIN note_tags ON notes.id = note_tags.note_id
             LEFT JOIN tags ON note_tags.tag_id = tags.id
